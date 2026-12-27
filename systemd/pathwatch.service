@@ -1,0 +1,10 @@
+[Unit]
+Description=pathwatch network path probes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/pathwatch/pathwatch.sh
+Nice=10
+TimeoutStartSec=290

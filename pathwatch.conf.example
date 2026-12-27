@@ -1,0 +1,50 @@
+# ===== pathwatch configuration =====
+# This file is sourced by bash: KEY=value, no spaces around "=".
+
+NODE_NAME="$(hostname -s)"        # tag for all metrics from this machine
+
+# ---------- Probes ----------
+# One probe per line:   name | type | target | option | option ...
+#
+#   http  target = URL to download. Measures connect time, TTFB and transfer speed.
+#         options: bytes=N       request (and require) the first N bytes
+#                  proxy=URL     go through a proxy: socks5h://127.0.0.1:1080, http://...
+#                  min_mbps=N    per-probe speed floor (default ABS_MIN_MBPS)
+#                  header=H: v   extra request header
+#   tcp   target = host:port. Measures TCP connect time.
+#         options: max_ms=N      degraded if connect takes longer
+#
+# Probe names: letters, digits, _ . -   They become the "probe" tag in InfluxDB.
+# Size matters: probes under ~5 MB mostly measure TCP slow start, not the path.
+PROBES="
+cdn        | http | https://speed.cloudflare.com/__down?bytes=10000000 | bytes=10000000
+backend    | tcp  | backend.example.com:443                             | max_ms=300
+# via_proxy | http | https://speed.cloudflare.com/__down?bytes=10000000 | bytes=10000000 | proxy=socks5h://127.0.0.1:1080
+"
+
+# ---------- Degradation rules ----------
+ABS_MIN_MBPS=3          # below this a download probe is always degraded
+REL_RATIO=0.3           # ...or below 30% of its own median
+BASELINE_SAMPLES=288    # median over the last N good runs (288 = 1 day at 5 min)
+MIN_BASELINE=12         # runs needed before the median rule applies
+CURL_TIMEOUT=60
+TCP_TIMEOUT=5
+
+# ---------- Incident snapshots ----------
+INCIDENT_PROBES=""          # which probes trigger a snapshot; empty = all
+INCIDENT_COOLDOWN_MIN=30    # at most one snapshot per 30 minutes
+RETENTION_DAYS=14           # keep snapshots this long
+SNAPSHOT_HOSTS=""           # extra hosts to trace: "db.example.com:5432 10.0.0.5"
+SNAPSHOT_PEERS=""           # ask peers to snapshot at the same moment: "root@peer1 root@peer2"
+                            # (needs SSH keys and pathwatch installed on the peer)
+# Your own commands, one per line, output saved into the snapshot:
+SNAPSHOT_EXTRA="
+# docker logs --since 15m my-proxy 2>&1 | tail -n 300
+"
+#NET_IF=eth0                # default: interface of the default route
+
+# ---------- Notifications (optional) ----------
+TG_BOT_TOKEN=""
+TG_CHAT_ID=""
+WEBHOOK_URL=""              # Slack / Mattermost / Discord-compatible incoming webhook
+NOTIFY_PROXY=""             # send notifications through a proxy, if direct access is unreliable

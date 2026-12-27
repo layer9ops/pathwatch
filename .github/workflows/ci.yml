@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -x -S error pathwatch.sh pathwatch-snapshot.sh install.sh uninstall.sh
+      - name: bash syntax of the example config
+        run: bash -n pathwatch.conf.example
+      - name: dashboard JSON
+        run: jq empty stack/grafana/dashboards/pathwatch.json
+      - name: smoke test against a local HTTP server
+        run: |
+          mkdir -p /tmp/www && head -c 5000000 /dev/urandom > /tmp/www/f.bin
+          (cd /tmp/www && python3 -m http.server 8099 --bind 127.0.0.1 &) ; sleep 1
+          cat > /tmp/pw.conf <<'CONF'
+          NODE_NAME=ci
+          DATA_DIR=/tmp/pw-data
+          PROBES="
+          http_ok | http | http://127.0.0.1:8099/f.bin | bytes=5000000
+          tcp_ok  | tcp  | 127.0.0.1:8099
+          "
+          CONF
+          PATHWATCH_CONF=/tmp/pw.conf ./pathwatch.sh | tee /tmp/out.txt
+          grep -q '^OK$' /tmp/out.txt
+          grep -q 'pathwatch_probe,node=ci,probe=http_ok ok=1i' /tmp/pw-data/metrics.influx

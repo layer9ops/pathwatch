@@ -1,0 +1,17 @@
+/var/lib/pathwatch/probes.csv /var/lib/pathwatch/sys.csv /var/lib/pathwatch/incidents.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+
+/var/lib/pathwatch/metrics.influx {
+    daily
+    rotate 3
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
