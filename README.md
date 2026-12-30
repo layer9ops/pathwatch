@@ -18,7 +18,7 @@ Intermittent network problems are the hardest to fix, because they are gone by t
 
 pathwatch measures what users actually experience, on a schedule, and takes a diagnostic snapshot on its own as soon as something degrades.
 
-It was built for a real investigation. That story is told in [Case 01 — "Ping is green, throughput is dead"](https://github.com/layer9ops/case-studies/tree/main/case-01-intermittent-throughput).
+It was built for a real investigation. That story is told in [Case 01 — "Ping is green, throughput is dead"](https://github.com/layer9ops/case-studies/tree/main/case-01-intermittent-throughput). A longer write-up is [on dev.to](https://dev.to/layer9ops/ping-was-green-throughput-was-dead-catching-an-intermittent-network-problem-between-two-vps-c86).
 
 ## How it works
 
